@@ -3,6 +3,8 @@ package com.webtrak.leave_service.service;
 import com.webtrak.leave_service.entity.Leave;
 import com.webtrak.leave_service.enums.ApprovalSource;
 import com.webtrak.leave_service.enums.LeaveStatus;
+import com.webtrak.leave_service.event.LeaveEvent;
+import com.webtrak.leave_service.producer.LeaveEventProducer;
 import com.webtrak.leave_service.repository.LeaveRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -17,18 +19,13 @@ public class LeaveApprovalService {
 
     private final LeaveRepository leaveRepository;
     private final LeaveBalanceService leaveBalanceService;
+    private final LeaveEventProducer leaveEventProducer;
 
-    /**
-     * VIEW ALL PENDING LEAVES
-     */
     @Transactional(readOnly = true)
     public Page<Leave> getPendingLeaves(Pageable pageable) {
         return leaveRepository.findByStatus(LeaveStatus.PENDING, pageable);
     }
 
-    /**
-     * APPROVE LEAVE
-     */
     @Transactional
     public Leave approveLeave(Long approverId, Long leaveId, ApprovalSource source) {
 
@@ -43,20 +40,38 @@ public class LeaveApprovalService {
             throw new IllegalStateException("Leave already processed");
         }
 
-        // Deduct balance
         leaveBalanceService.deductLeaveBalance(leave);
 
         leave.setStatus(LeaveStatus.APPROVED);
-        leave.setApprovalSource(source);
 
-        return leaveRepository.save(leave);
+        ApprovalSource finalSource =
+                (source == ApprovalSource.ADMIN)
+                        ? ApprovalSource.ADMIN
+                        : ApprovalSource.HR;
+
+        leave.setApprovalSource(finalSource);
+
+        Leave saved = leaveRepository.save(leave);
+
+        leaveEventProducer.publishLeaveEvent(
+                new LeaveEvent(
+                        saved.getId(),
+                        saved.getUserId(),
+                        saved.getStatus(),
+                        saved.getApprovalSource()
+                )
+        );
+
+        return saved;
     }
 
-    /**
-     * REJECT LEAVE
-     */
     @Transactional
-    public Leave rejectLeave(Long approverId, Long leaveId, String reason) {
+    public Leave rejectLeave(
+            Long approverId,
+            Long leaveId,
+            String reason,
+            ApprovalSource source
+    ) {
 
         Leave leave = leaveRepository.findById(leaveId)
                 .orElseThrow(() -> new EntityNotFoundException("Leave not found"));
@@ -72,6 +87,19 @@ public class LeaveApprovalService {
         leave.setStatus(LeaveStatus.REJECTED);
         leave.setReason(reason);
 
-        return leaveRepository.save(leave);
+        leave.setApprovalSource(source);
+
+        Leave saved = leaveRepository.save(leave);
+
+        leaveEventProducer.publishLeaveEvent(
+                new LeaveEvent(
+                        saved.getId(),
+                        saved.getUserId(),
+                        saved.getStatus(),
+                        saved.getApprovalSource()
+                )
+        );
+
+        return saved;
     }
 }

@@ -40,5 +40,12 @@ public interface LeaveRepository extends JpaRepository<Leave, Long> {
             List<LeaveStatus> statuses
     );
 
+    @Query("""
+        SELECT l FROM Leave l
+        WHERE l.status = com.webtrak.leave_service.enums.LeaveStatus.PENDING
+          AND l.fromDate = :today
+          AND l.leaveType IN ('LEAVE', 'WFH')
+    """)
+    List<Leave> findPendingLeavesStartingToday(LocalDate today);
 }
 

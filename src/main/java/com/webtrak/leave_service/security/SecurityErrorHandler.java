@@ -18,7 +18,6 @@ public class SecurityErrorHandler
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    // 401 — not authenticated
     @Override
     public void commence(
             HttpServletRequest request,
@@ -39,7 +38,6 @@ public class SecurityErrorHandler
         );
     }
 
-    // 403 — authenticated but forbidden
     @Override
     public void handle(
             HttpServletRequest request,

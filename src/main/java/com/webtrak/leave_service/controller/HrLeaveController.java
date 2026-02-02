@@ -63,10 +63,6 @@ public class HrLeaveController {
         return pageable;
     }
 
-
-    /**
-     * APPROVE LEAVE
-     */
     @PostMapping("/{id}/approve")
     public ApiResponse<Leave> approveLeave(@PathVariable Long id) {
 
@@ -75,18 +71,25 @@ public class HrLeaveController {
                 .getAuthentication()
                 .getPrincipal();
 
+        boolean isAdmin = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getAuthorities()
+                .stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        ApprovalSource source = isAdmin
+                ? ApprovalSource.ADMIN
+                : ApprovalSource.HR;
+
         return ApiResponse.success(
                 approvalService.approveLeave(
                         approverId,
                         id,
-                        ApprovalSource.HR
+                        source
                 )
         );
     }
 
-    /**
-     * REJECT LEAVE
-     */
     @PostMapping("/{id}/reject")
     public ApiResponse<Leave> rejectLeave(
             @PathVariable Long id,
@@ -98,11 +101,22 @@ public class HrLeaveController {
                 .getAuthentication()
                 .getPrincipal();
 
+        boolean isAdmin = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getAuthorities()
+                .stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        ApprovalSource source = isAdmin
+                ? ApprovalSource.ADMIN
+                : ApprovalSource.HR;
+
         return ApiResponse.success(
                 approvalService.rejectLeave(
                         approverId,
                         id,
-                        reason
+                        reason,
+                        source
                 )
         );
     }

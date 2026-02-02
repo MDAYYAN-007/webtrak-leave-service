@@ -15,6 +15,16 @@ spring:
       hibernate:
         format_sql: true
 
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
 jwt:
   secret: Wvl7+TD7zbOxcZ8hnx8KFUeWjVjg06nBtr7mV6wPF+7NfN5uGuwhWRqdHAXxfztb1tGziX+b9en7qryY1eZbog==
   expiration: 3600000
+
+user:
+  service:
+    url: http://localhost:8080

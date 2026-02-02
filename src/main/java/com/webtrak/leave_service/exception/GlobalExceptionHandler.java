@@ -20,8 +20,6 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /* ---------------- VALIDATION ERRORS ---------------- */
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Object>> handleValidationErrors(
             MethodArgumentNotValidException ex
@@ -42,8 +40,6 @@ public class GlobalExceptionHandler {
                 )
         );
     }
-
-    /* ---------------- BAD REQUEST ---------------- */
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiResponse<Object>> handleIllegalArgument(
@@ -88,8 +84,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-    /* ---------------- NOT FOUND ---------------- */
-
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<ApiResponse<Object>> handleEntityNotFound(
             EntityNotFoundException ex
@@ -102,8 +96,6 @@ public class GlobalExceptionHandler {
                 )
         );
     }
-
-    /* ---------------- SECURITY ---------------- */
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Object>> handleAccessDenied(
@@ -131,8 +123,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-    /* ---------------- DATA CONFLICT ---------------- */
-
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiResponse<Object>> handleDataIntegrityViolation(
             DataIntegrityViolationException ex
@@ -145,8 +135,6 @@ public class GlobalExceptionHandler {
                 )
         );
     }
-
-    /* ---------------- BUSINESS RULE VIOLATION ---------------- */
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ApiResponse<Object>> handleIllegalState(
@@ -161,12 +149,10 @@ public class GlobalExceptionHandler {
         );
     }
 
-    /* ---------------- FALLBACK ---------------- */
-
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Object>> handleException(Exception ex) {
 
-        ex.printStackTrace(); // replace with logger later
+        ex.printStackTrace();
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
                 new ApiResponse<>(

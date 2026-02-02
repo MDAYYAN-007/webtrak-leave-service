@@ -22,7 +22,6 @@ public class JwtUtil {
         );
     }
 
-    // ✅ ONLY validation — NO token creation
     public Claims validate(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(key)
