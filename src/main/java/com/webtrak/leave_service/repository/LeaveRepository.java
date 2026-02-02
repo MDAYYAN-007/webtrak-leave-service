@@ -26,7 +26,6 @@ public interface LeaveRepository extends JpaRepository<Leave, Long> {
           AND l.fromDate <= :toDate
           AND l.toDate >= :fromDate
     """)
-
     List<Leave> findOverlappingLeaves(
             Long userId,
             LocalDate fromDate,
@@ -42,10 +41,12 @@ public interface LeaveRepository extends JpaRepository<Leave, Long> {
 
     @Query("""
         SELECT l FROM Leave l
-        WHERE l.status = com.webtrak.leave_service.enums.LeaveStatus.PENDING
+        WHERE l.status = :status
           AND l.fromDate = :today
           AND l.leaveType IN ('LEAVE', 'WFH')
     """)
-    List<Leave> findPendingLeavesStartingToday(LocalDate today);
+    List<Leave> findPendingLeavesStartingToday(
+            LocalDate today,
+            LeaveStatus status
+    );
 }
-

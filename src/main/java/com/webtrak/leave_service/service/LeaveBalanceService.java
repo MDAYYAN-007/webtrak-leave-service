@@ -22,9 +22,6 @@ public class LeaveBalanceService {
     private final LeaveBalanceRepository balanceRepository;
     private final LeaveTransactionRepository transactionRepository;
 
-    /**
-     * GET OR CREATE BALANCE (used by controller)
-     */
     @Transactional
     public LeaveBalance getOrCreateBalance(Long userId) {
         return balanceRepository.findByUserId(userId)
@@ -39,9 +36,6 @@ public class LeaveBalanceService {
                 ));
     }
 
-    /**
-     * VALIDATE BALANCE (allows till -3)
-     */
     public void validateBalanceForLeave(
             Long userId,
             LocalDate from,
@@ -81,15 +75,12 @@ public class LeaveBalanceService {
 
         BigDecimal remaining = amount;
 
-        // 1️⃣ Primary
         remaining = deductAllowNegative(balance, remaining, BalanceType.PRIMARY);
 
-        // 2️⃣ Secondary
         if (remaining.compareTo(BigDecimal.ZERO) > 0) {
             remaining = deductAllowNegative(balance, remaining, BalanceType.SECONDARY);
         }
 
-        // 3️⃣ Carry forward
         if (remaining.compareTo(BigDecimal.ZERO) > 0) {
             deductAllowNegative(balance, remaining, BalanceType.CARRY_FORWARD);
         }

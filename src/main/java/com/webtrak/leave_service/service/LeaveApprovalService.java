@@ -21,6 +21,7 @@ public class LeaveApprovalService {
     private final LeaveBalanceService leaveBalanceService;
     private final LeaveEventProducer leaveEventProducer;
 
+
     @Transactional(readOnly = true)
     public Page<Leave> getPendingLeaves(Pageable pageable) {
         return leaveRepository.findByStatus(LeaveStatus.PENDING, pageable);

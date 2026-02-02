@@ -20,13 +20,9 @@ public class LeaveService {
     private final LeaveRepository leaveRepository;
     private final LeaveBalanceService leaveBalanceService;
 
-    /**
-     * APPLY LEAVE
-     */
     @Transactional
     public Leave applyLeave(Long userId, ApplyLeaveRequest request) {
 
-        // 0️⃣ Exact same leave check
         boolean alreadyApplied =
                 leaveRepository.findByUserIdAndFromDateAndToDateAndStatusIn(
                         userId,
@@ -41,7 +37,6 @@ public class LeaveService {
             );
         }
 
-        // 1️⃣ Overlap check (other cases)
         List<Leave> overlapping = leaveRepository.findOverlappingLeaves(
                 userId,
                 request.getFromDate(),
@@ -52,7 +47,6 @@ public class LeaveService {
             throw new IllegalStateException("Overlapping leave exists");
         }
 
-        // 2️⃣ Balance check
         leaveBalanceService.validateBalanceForLeave(
                 userId,
                 request.getFromDate(),
@@ -74,17 +68,11 @@ public class LeaveService {
         return leaveRepository.save(leave);
     }
 
-    /**
-     * GET MY LEAVES
-     */
     @Transactional(readOnly = true)
     public Page<Leave> getMyLeaves(Long userId, Pageable pageable) {
         return leaveRepository.findByUserId(userId, pageable);
     }
 
-    /**
-     * UPDATE LEAVE (PENDING ONLY)
-     */
     @Transactional
     public Leave updateLeave(Long userId, Long leaveId, ApplyLeaveRequest request) {
 
@@ -99,7 +87,6 @@ public class LeaveService {
             throw new IllegalStateException("Only PENDING leaves can be updated");
         }
 
-        // Overlap check again (excluding current leave)
         List<Leave> overlapping = leaveRepository.findOverlappingLeaves(
                 userId,
                 request.getFromDate(),
@@ -121,9 +108,6 @@ public class LeaveService {
         return leaveRepository.save(leave);
     }
 
-    /**
-     * CANCEL LEAVE (PENDING ONLY)
-     */
     @Transactional
     public void cancelLeave(Long userId, Long leaveId) {
 
